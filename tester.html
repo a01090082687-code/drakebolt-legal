@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drakebolt 테스터 모집</title>
+<meta name="description" content="벽으로 길을 만들어 용 떼를 막는 디펜스 게임 Drakebolt. 정식 출시 전 테스트에 함께해 주세요. 안드로이드·아이폰 모두 참여할 수 있어요.">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Drakebolt">
+<meta property="og:title" content="Drakebolt 테스터가 되어 주세요">
+<meta property="og:description" content="벽 쌓고 용 막는 디펜스 게임 · 깔아 두고 2주 동안 가끔 한 판이면 돼요">
+<meta property="og:image" content="https://a01090082687-code.github.io/drakebolt-legal/feature.png">
+<meta property="og:image:width" content="1024">
+<meta property="og:image:height" content="500">
+<meta property="og:url" content="https://a01090082687-code.github.io/drakebolt-legal/tester.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png" sizes="512x512" type="image/png">
+<style>
+/* 테스터 안내 페이지(웹 /tester 만 · 앱에는 넣지 않음). 그림은 CSS 로 그린 "예시 화면"이고 실제 화면 캡처가 아니다.
+   한 번에 한 단계만 펼친다 — 맨 아래 스크립트가 돌았을 때만(html.guided). 못 돌면 전부 펼쳐진 채로 보인다.
+   접힌 단계 줄(번호·완료 표시)이 진행 상황을 보여 준다. 단계 버튼을 누르고 이 화면으로 돌아오면 "됐나요?"를 묻고 다음 단계를 연다(이 기기에만 gd_t_cur · gd_t_pend 로 기억).
+   상태 전환: body class="wait" = 신청만 받는 중 · class="open" = 설치 열림 (이 한 단어만 바꾼다) */
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;margin:0;color:#3d3650;line-height:1.6;word-break:keep-all;background:#fbf8ff}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+a{color:#c2185b}
+.hero{background:linear-gradient(160deg,#ffd0e5 0%,#f1d9f8 45%,#d6e6ff 100%);padding:16px 16px 14px}
+.hin{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.hero img{flex:none;width:56px;height:56px;border-radius:15px;box-shadow:0 6px 16px rgba(120,80,160,.22)}
+.hero h1{font-size:1.2rem;line-height:1.35;margin:0;color:#2b2238}
+.hero p{margin:2px 0 0;font-size:.92rem;color:#4f4664}
+.chips{max-width:560px;margin:10px auto 0;display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:rgba(255,255,255,.78);border-radius:999px;padding:5px 11px;font-size:.84rem;font-weight:700;color:#5b4b78}
+.state,.alert{border-radius:14px;padding:12px 15px;margin:14px 0 0;font-weight:700}
+.state{background:#efeaff;border:1px solid #d9d0ff;color:#3f3270}
+.alert{display:none;background:#fff7e0;border:1px solid #ffdf8a;color:#5c4300}
+.alert small{display:block;font-weight:500;color:#6d5a2a;margin-top:2px}
+.state small{display:block;font-weight:500;color:#5a4f86;margin-top:2px;font-size:.9rem}
+.alert .btn{margin:10px 0 0}
+.inapp .alert.a-inapp,.ios .alert.a-ios,.desktop .alert.a-desktop{display:block}
+.alert.a-desktop .qrrow{display:flex;align-items:center;gap:14px;margin-top:10px}
+.alert.a-desktop .qr{flex:none;width:132px;height:132px;border-radius:10px;background:#fff;shape-rendering:crispEdges}
+.alert.a-desktop .qrrow b{display:block;font-size:1.02rem;color:#2b2238;word-break:break-all}
+/* 단계 카드 */
+.step{background:#fff;border:1px solid #eee4f6;border-radius:18px;margin:12px 0 0;box-shadow:0 2px 8px rgba(120,80,160,.06);overflow:hidden}
+.shead{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0;padding:14px 16px;border:0;background:none;font:inherit;font-size:1.1rem;font-weight:800;color:#2b2238;text-align:left;min-height:56px;-webkit-tap-highlight-color:transparent}
+.shead .tt{flex:1}
+.shead .tg{flex:none;font-size:.78rem;font-weight:800;border-radius:999px;padding:3px 9px;display:none}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:#f0468a;color:#fff;font-size:1rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sbody{padding:0 16px 16px}
+.sbody p{margin:.35em 0}
+.guided .shead{cursor:pointer}
+.guided .step:not(.on) .sbody{display:none}
+.guided .step:not(.on) .shead{color:#5f5873}
+.guided .step.todo .num{background:#fff;color:#6f6888;box-shadow:inset 0 0 0 2px #cfc8de}
+.guided .step.done .num{background:#1a8055}
+.guided .step.now{border-color:#f7b6cf;box-shadow:0 4px 14px rgba(240,70,138,.14)}
+.guided .step.now .tg.now{display:inline-block;background:#ffe3ef;color:#c2185b}
+.guided .step.done .tg.ok{display:inline-block;background:#e2f6ec;color:#1c7a50}
+.guided .step:not(.on) .shead:after{content:"열기";font-size:.8rem;font-weight:700;color:#6f6888}
+.small{color:#6a627a;font-size:.88rem}
+.k{color:#c2185b;font-weight:800}
+.warn{background:#fff1f0;border:1px solid #ffd0cc;border-radius:12px;padding:9px 12px;color:#a3271d;font-weight:700;font-size:.93rem;margin:.7em 0 .2em}
+.ios .state,.ios .step,.ios .keep{opacity:.6}
+.btn{display:block;box-sizing:border-box;width:100%;margin:12px 0 4px;padding:14px 18px;border:0;border-radius:14px;background:#f0468a;color:#fff;font:inherit;font-weight:800;font-size:1.02rem;text-decoration:none;text-align:center;line-height:1.3;min-height:50px;box-shadow:0 4px 0 #c92e6c;cursor:pointer}
+.btn.off{background:#e3e3e3;color:#777;box-shadow:none;cursor:default}
+/* 돌아왔을 때 묻기 */
+.ask{display:none;margin:12px 0 0;padding:12px;border-radius:14px;background:#f3fbf6;border:1px solid #bfe8d2}
+.ask.on{display:block}
+.ask b{display:block;color:#1c6b47;margin-bottom:8px}
+.ask .row{display:flex;gap:8px}
+.ask button{flex:1;box-sizing:border-box;min-height:48px;border-radius:12px;font:inherit;font-weight:800;font-size:.98rem;cursor:pointer;padding:10px 8px;line-height:1.25}
+.ask .y{border:0;background:#1f9d68;color:#fff;box-shadow:0 3px 0 #17784f}
+.ask .n{border:2px solid #cfd8d3;background:#fff;color:#4c5a53}
+.tip{display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1px solid #ffdf8a;color:#5c4300;font-size:.92rem}
+.tip.on{display:block}
+.tip ul{margin:.2em 0;padding-left:1.15em}.tip li{margin:.3em 0}
+/* 예시 화면(작은 그림) */
+.mock{position:relative;margin:10px 0 2px;border:1px solid #e3e1ea;border-radius:12px;background:#fff;overflow:hidden;font-size:.86rem;color:#333}
+.mock .bar{height:22px;background:#f1f0f5;border-bottom:1px solid #e3e1ea;display:flex;align-items:center;gap:5px;padding:0 9px}
+.mock .bar i{width:7px;height:7px;border-radius:50%;background:#cfccd8}
+.mock .row{display:flex;align-items:center;gap:10px;padding:12px 17px 12px 12px}
+.mock .row b{flex:1;min-width:0}
+.mock .tag{position:absolute;right:8px;top:3px;font-size:.68rem;color:#77738a;font-weight:500}
+.mock .gbtn{flex:none;border:1px solid #c6d4f2;border-radius:6px;padding:6px 12px;color:#1a56c4;background:#f3f7ff;font-weight:700;position:relative}
+.mock .gbtn.fill{background:#1a73e8;border-color:#1a73e8;color:#fff;border-radius:999px;padding:7px 16px}
+.mock .gbtn.play{background:#01875f;border-color:#01875f;color:#fff;border-radius:8px;padding:7px 18px}
+.mock .gbtn,.mock .gbtn.fill,.mock .gbtn.play{box-shadow:0 0 0 3px #fff,0 0 0 5px #f0468a}
+.mock .gbtn:after{content:"";position:absolute;top:-5px;right:-5px;bottom:-5px;left:-5px;border-radius:inherit;animation:glow 1.8s ease-out infinite}
+.mock img{flex:none;width:38px;height:38px;border-radius:9px}
+.mock .sub2{display:block;font-size:.76rem;color:#666;font-weight:500}
+.mock .col{padding:12px}
+.mock .okbox{display:inline-block;background:#c8f0d6;border-radius:8px;padding:6px 12px;font-weight:700;color:#1d4a33}
+.mock .lnk{color:#1675b5;font-weight:700;position:relative;display:inline-block;margin:14px 0 2px 7px;border-radius:5px;box-shadow:0 0 0 5px #fff,0 0 0 7px #f0468a}
+.mock .lnk:after{content:"";position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px;border-radius:8px;animation:glow 1.8s ease-out infinite}
+.mock .no{display:flex;align-items:center;gap:8px;margin:16px 0 0;color:#a3271d;font-weight:700;font-size:.8rem}
+.mock .no span{flex:none;border:1px solid #bbb;border-radius:999px;padding:5px 12px;color:#777;font-weight:700;background:#fafafa}
+.arrow{text-align:center;color:#6f6888;font-size:.82rem;font-weight:700;margin:4px 0 0}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(240,70,138,.5)}70%,100%{box-shadow:0 0 0 9px rgba(240,70,138,0)}}
+@media (prefers-reduced-motion:reduce){.mock .gbtn:after,.mock .lnk:after{animation:none}}
+.keep{background:#2b2238;color:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 0}
+.keep b{display:block;font-size:1.05rem}
+.keep span{display:block;color:#d9d3ea;font-size:.92rem;margin-top:2px}
+.fin{display:none;background:#e9f9f0;border:1px solid #bfe8d2;border-radius:18px;padding:16px;margin:12px 0 0;text-align:center}
+.fin.on{display:block}
+.fin b{display:block;font-size:1.15rem;color:#1c6b47}
+.fin span{display:block;margin-top:4px;color:#31594a}
+.again{display:none;margin:6px 0 0;text-align:center}
+.guided .again.on{display:block}
+.again button{border:0;background:none;font:inherit;font-size:.86rem;color:#6f6888;text-decoration:underline;padding:10px;min-height:44px;cursor:pointer}
+details{margin:14px 0 0;background:#fff;border:1px solid #eee4f6;border-radius:14px;padding:0 14px}
+details summary{font-weight:800;color:#2b2238;padding:14px 0;cursor:pointer}
+details ul{padding-left:1.2em;margin:0 0 12px}
+details li{margin:.5em 0;font-size:.93rem}
+.meta{color:#6a627a;font-size:.86rem;margin-top:22px;text-align:center}
+.rw{background:#fff;border:1px solid #eee4f6;border-radius:18px;padding:14px 16px 12px;margin:12px 0 0;box-shadow:0 2px 8px rgba(120,80,160,.06)}
+.rw h2{margin:0;font-size:1.1rem;color:#2b2238}
+.rw p{margin:.3em 0 0;font-size:.9rem;color:#4f4664}
+.rw ul{list-style:none;margin:10px 0 0;padding:0}
+.rw li{display:block;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#faf6ff;border:1px solid #eee4f6}
+.rw li b{display:block;color:#2b2238;font-size:.96rem}
+.rw li span{display:block;margin-top:1px;color:#5b4b78;font-size:.92rem;font-weight:700}
+.rw li.sp{background:#fff3f8;border-color:#f7d3e3}
+.rw .pay{margin:10px 0 0;font-weight:800;color:#c2185b}
+body.wait .open-only{display:none}body.open .wait-only{display:none}
+
+.pfh{font-size:18px;margin:22px 4px 8px}
+</style>
+<script>
+/* 기기에 따라 안내를 달리한다: 아이폰(테스터 불가) · PC(폰에서 열기 + QR) · 카카오톡 등 앱 안 브라우저(구글 로그인이 막힐 수 있음 → 바깥 브라우저로).
+   카카오톡(안드로이드): ① 처음 한 번은 바로 바깥 브라우저로 연다(게임 본체 index.html 과 같은 방식 · 창을 닫기 전까지 한 번) ② 그래도 이 화면에 남았으면 1·2·3 버튼이 바깥 브라우저에서 열린다.
+   3번(설치)은 안드로이드에서 플레이 스토어 앱을 바로 연다(market:) — 1.5초 안에 안 열리면 웹 주소로(gate.js 의 openStore 와 같은 방식). */
+(function(){
+  var d=document.documentElement, ua=navigator.userAgent||'';
+  var ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1);
+  var android=/Android/i.test(ua), kakao=/KAKAOTALK/i.test(ua);
+  var inapp=kakao||/Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|; wv\)/i.test(ua);
+  d.className+=(ios?' ios':'')+(android?' android':'')+(!ios&&!android?' desktop':'')+(inapp&&android?' inapp':'');
+  var url='https://a01090082687-code.github.io/drakebolt-legal/tester.html';
+  var kk=function(u){ return 'kakaotalk://web/openExternal?url='+encodeURIComponent(u); };
+  window.gdOpenExt=function(){
+    if(kakao){ location.href=kk(url); return; }
+    location.href='intent://'+url.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+  };
+  if(!android) return;
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('a[data-ext],a[data-store]'):null; if(!a) return;
+    if(kakao){ e.preventDefault(); location.href=kk(a.href); return; }
+    if(inapp||!a.hasAttribute('data-store')) return;
+    e.preventDefault();
+    var web=a.href, t0=Date.now(), left=false;
+    var onHide=function(){ if(document.visibilityState==='hidden') left=true; };   // 스토어 앱이 열려 이 화면이 가려졌으면 예비 이동을 하지 않는다(돌아왔을 때 뒤늦게 웹 주소로 튀지 않게)
+    document.addEventListener('visibilitychange',onHide);
+    try{ location.href='market://details?id=com.gcraft.drakebolt'; }catch(err){}
+    setTimeout(function(){ document.removeEventListener('visibilitychange',onHide); if(!left&&document.visibilityState==='visible'&&Date.now()-t0<4000) location.href=web; },1500);
+  });
+  if(kakao){ try{ if(!sessionStorage.getItem('db_t_ext')){ sessionStorage.setItem('db_t_ext','1'); window.__gdTGo=kk(url); } }catch(e){} }   // 실제 이동은 본문 끝에서(여기서 이동하면 문서 읽기가 멈춰 흰 화면이 될 수 있음)
+})();
+</script>
+</head><body class="wait">
+<div class="hero">
+  <div class="hin"><img src="icon.png" alt="Drakebolt" width="56" height="56">
+    <div><h1>Drakebolt 테스터가 되어 주세요</h1>
+    <p>정식 출시 전에 2주만 먼저 써 봐 주세요.</p></div></div>
+  <div class="chips"><span>안드로이드 3단계</span><span>아이폰 2단계</span><span>무료</span><span>광고·결제 없음</span></div>
+</div>
+<div class="wrap">
+
+<div class="alert a-inapp">지금 화면에서는 구글 로그인이 막힐 수 있어요.<small>카카오톡·인스타그램 안에서 열면 그래요. 크롬 같은 인터넷 앱에서 열어 주세요.</small>
+  <button type="button" class="btn" onclick="gdOpenExt()">다른 브라우저로 열기</button></div>
+<div class="alert a-ios">아이폰은 아래 「아이폰」 안내를 따라 주세요.<small>TestFlight 앱으로 바로 설치할 수 있어요. 구글 단계는 안 하셔도 돼요.</small><a class="btn" href="#iphone">아이폰 안내로 가기</a></div>
+<div class="alert a-desktop">안드로이드 폰에서 열어 주세요.<small>아래 순서는 폰에서 눌러야 해요. 폰 카메라로 QR 을 비추면 바로 열려요.</small>
+  <div class="qrrow"><svg class="qr" role="img" aria-label="테스터 안내 페이지 QR 코드" viewBox="0 0 33 33"><path fill="#fff" d="M0 0h33v33h-33z"/><path stroke="#2b2238" d="M2 2.5h7m2 0h1m2 0h1m1 0h1m4 0h1m2 0h7m-29 1h1m5 0h1m1 0h3m1 0h2m5 0h2m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h3m3 0h1m6 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h1m2 0h1m5 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m2 0h4m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m1 0h1m2 0h2m2 0h3m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h2m4 0h1m1 0h1m2 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m3 0h2m2 0h1m3 0h1m2 0h1m-27 1h1m1 0h1m4 0h1m1 0h4m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m2 0h1m-28 1h4m1 0h2m2 0h2m2 0h1m1 0h1m6 0h2m1 0h3m-29 1h1m1 0h2m3 0h1m1 0h1m1 0h4m2 0h1m1 0h1m4 0h1m2 0h1m-28 1h1m2 0h2m1 0h2m1 0h3m2 0h1m2 0h1m2 0h1m1 0h1m2 0h1m1 0h2m-29 1h3m2 0h1m4 0h2m2 0h1m1 0h2m2 0h3m2 0h1m2 0h1m-29 1h3m1 0h1m1 0h1m1 0h2m1 0h3m6 0h2m1 0h3m1 0h2m-29 1h1m4 0h1m3 0h1m5 0h5m4 0h2m1 0h1m-27 1h2m1 0h4m1 0h2m1 0h1m3 0h2m3 0h2m2 0h1m1 0h2m-25 1h1m5 0h4m2 0h3m1 0h3m2 0h2m1 0h1m-29 1h1m3 0h1m1 0h1m2 0h4m1 0h1m1 0h2m2 0h5m2 0h2m-28 1h1m2 0h2m1 0h2m3 0h6m2 0h2m3 0h1m1 0h1m-28 1h1m2 0h2m1 0h1m3 0h1m3 0h1m2 0h8m-17 1h1m1 0h1m3 0h1m1 0h1m2 0h2m3 0h1m1 0h3m-29 1h7m2 0h1m2 0h2m3 0h1m1 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m3 0h1m1 0h1m4 0h4m3 0h2m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h3m6 0h1m2 0h5m3 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m1 0h1m2 0h3m1 0h1m3 0h1m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m4 0h1m4 0h1m1 0h1m1 0h3m2 0h1m-29 1h1m5 0h1m2 0h2m2 0h5m1 0h2m3 0h1m2 0h1m-28 1h7m1 0h4m4 0h2m1 0h6m2 0h2"/></svg><span><small>주소로 열 때</small><b>a01090082687-code.github.io/drakebolt-legal/tester.html</b></span></div></div>
+
+<section class="rw" id="howto"><h2>이런 게임이에요</h2>
+  <p>용 떼가 수정을 노리고 몰려와요. 벽을 세워 용이 돌아가는 길을 만들고, 영웅으로 막아 내세요.</p>
+  <ul>
+    <li><b>1. 영웅 고르기</b><span>처음에 함께할 영웅을 골라요. 영웅마다 공격 방식이 달라요.</span></li>
+    <li><b>2. 준비 시간</b><span>금화 100으로 시작해요. 칸을 눌러 벽을 짓거나(10금화), 영웅을 더 뽑을 수 있어요.</span></li>
+    <li><b>3. 길 만들기</b><span>벽으로 길을 길게 꼬아 둘수록 용이 오래 걸어오고, 영웅이 더 많이 공격해요.</span></li>
+    <li><b>4. 웨이브 막기</b><span>길을 완전히 막으면 용이 벽을 부수고 와요. 길은 열어 두고 길게 만드는 게 요령이에요.</span></li>
+    <li class="sp"><b>수정을 끝까지 지키면 승리!</b><span>웨이브를 넘길 때마다 금화를 더 받아요.</span></li>
+  </ul>
+</section>
+<h2 class="pfh" id="android">📱 갤럭시 · 안드로이드</h2>
+<p class="state wait-only">지금은 1번(그룹 참여)만 해 두시면 돼요. 구글 심사가 끝나면(보통 며칠) 2·3번이 열리고, 그룹에 참여하신 분께 메일로 알려 드려요.</p>
+<p class="state open-only">분홍 버튼을 1 → 2 → 3 순서대로 누르면 끝이에요.<small>세 번 모두 <u>같은 구글 계정</u>으로요. 폰의 플레이 스토어에 로그인된 그 계정이에요.</small></p>
+
+<section class="step" data-step="1">
+  <button type="button" class="shead" data-open="1"><span class="num">1</span><span class="tt">구글 그룹에 참여하기</span><span class="tg now">지금 할 일</span><span class="tg ok">완료</span></button>
+  <div class="sbody">
+    <p>버튼을 누르면 구글 그룹 화면이 열려요. 위쪽의 <b class="k">그룹 참여</b>를 누르고, 뜨는 창에서 한 번 더 누르면 끝이에요.</p>
+    <div class="mock" aria-hidden="true"><span class="tag">예시 화면</span><div class="bar"><i></i><i></i><i></i></div>
+      <div class="row"><b>Drakebolt 테스터</b><span class="gbtn">그룹 참여</span></div></div>
+    <a class="btn" data-ext data-go="1" href="https://groups.google.com/g/drakebolt-testers">1. 그룹 참여하러 가기</a>
+    <p class="small">참여하면 「아직 대화 없음」 화면이 나와요. 그러면 된 거예요. <b>뒤로 가기</b>로 이 화면에 돌아와 주세요.</p>
+    <p class="small">버튼 이름이 <b>그룹 가입</b>으로 보일 수도 있어요. 메일 받기 설정은 그대로 두세요.</p>
+    <p class="small">참여하면 구글 계정 메일 주소가 운영자에게만 보여요(다른 참여자에게는 안 보여요). 테스트가 끝나면 그룹을 삭제해요.</p>
+    <div class="ask" data-ask="1" role="group" aria-label="1번 확인"><b>그룹 참여, 됐나요?</b><div class="row"><button type="button" class="y" data-yes="1">네, 됐어요</button><button type="button" class="n" data-no="1">아직이요</button></div></div>
+    <div class="tip" data-tip="1"><ul><li>구글 로그인을 하라고 나오면, 폰의 플레이 스토어와 <b>같은 구글 계정</b>으로 로그인해 주세요.</li><li>로그인 화면에서 막히면 카카오톡 안에서 열려서 그럴 수 있어요. 이 주소를 크롬에서 열어 주세요: a01090082687-code.github.io/drakebolt-legal/tester.html</li></ul></div>
+  </div>
+</section>
+
+<section class="step" data-step="2">
+  <button type="button" class="shead" data-open="2"><span class="num">2</span><span class="tt">테스터 되기</span><span class="tg now">지금 할 일</span><span class="tg ok">완료</span></button>
+  <div class="sbody">
+    <p class="wait-only">아직 준비 중이에요. 1번을 해 두면 열리는 날 메일이 가요.</p>
+    <p class="wait-only"><span class="btn off">준비 중</span></p>
+    <p class="open-only">1번을 한 뒤에 눌러 주세요. 열린 화면에서 파란 <b class="k">테스터 되기</b>(Become a tester)를 누르면 돼요.</p>
+    <div class="mock open-only" aria-hidden="true"><span class="tag">예시 화면 · 누르기 전</span><div class="bar"><i></i><i></i><i></i></div>
+      <div class="row"><img src="icon.png" alt=""><b>Drakebolt<span class="sub2">테스트 참여</span></b><span class="gbtn fill">테스터 되기</span></div></div>
+    <p class="arrow open-only">▼ 누르면 이렇게 바뀌어요</p>
+    <div class="mock open-only" aria-hidden="true"><span class="tag">예시 화면 · 성공</span><div class="bar"><i></i><i></i><i></i></div>
+      <div class="col"><span class="okbox">당신은 테스터입니다.</span><br><span class="lnk">Google Play에서 다운로드하세요</span>
+        <div class="no"><span>프로그램을 종료하세요</span>← 누르지 마세요</div></div></div>
+    <p class="warn open-only">맨 아래 「프로그램을 종료하세요」는 누르지 마세요. 테스터에서 빠져요.</p>
+    <p class="open-only"><a class="btn" data-ext data-go="2" href="https://play.google.com/apps/testing/com.gcraft.drakebolt">2. 테스터 되기</a></p>
+    <p class="small open-only"><b>「당신은 테스터입니다」</b>가 보이면 성공이에요. 그 화면의 파란 글씨 <b>Google Play에서 다운로드하세요</b>를 누르면 바로 설치 화면(3번)으로 가요. 테스터 등록이 반영되기까지 <b>15분쯤</b> 걸릴 수 있어요. 설치에서 <b>「문제가 발생했습니다」</b>가 뜨면 15분쯤 뒤에 다시 눌러 주세요.</p>
+    <p class="small open-only">「당신은 테스터입니다」가 나온 인터넷 화면의 구글 계정이 플레이 스토어 앱의 계정과 다르면 설치가 안 돼요(「항목을 찾을 수 없습니다」).</p>
+    <div class="ask" data-ask="2" role="group" aria-label="2번 확인"><b>「당신은 테스터입니다」가 나왔나요?</b><div class="row"><button type="button" class="y" data-yes="2">네, 나왔어요</button><button type="button" class="n" data-no="2">아직이요</button></div></div>
+    <div class="tip" data-tip="2"><ul><li><b>「앱을 사용할 수 없음」</b>(App not available)이 나오면, 1번을 한 구글 계정과 같은 계정으로 로그인했는지 확인해 주세요. 1번 직후에는 반영까지 15분쯤 걸릴 수 있어요.</li><li>실수로 「프로그램을 종료하세요」를 눌렀다면, 2번 버튼을 다시 눌러 <b>테스터 되기</b>를 한 번 더 누르면 돼요.</li></ul></div>
+  </div>
+</section>
+
+<section class="step" data-step="3">
+  <button type="button" class="shead" data-open="3"><span class="num">3</span><span class="tt">설치하기</span><span class="tg now">지금 할 일</span><span class="tg ok">완료</span></button>
+  <div class="sbody">
+    <p class="wait-only"><span class="btn off">준비 중</span></p>
+    <p class="open-only">플레이 스토어가 열리면 <b class="k">설치</b>를 눌러 주세요.</p>
+    <div class="mock open-only" aria-hidden="true"><span class="tag">예시 화면</span><div class="bar"><i></i><i></i><i></i></div>
+      <div class="row"><img src="icon.png" alt=""><b>Drakebolt<span class="sub2">G-Craft</span></b><span class="gbtn play">설치</span></div></div>
+    <p class="open-only"><a class="btn" data-store data-go="3" href="https://play.google.com/store/apps/details?id=com.gcraft.drakebolt">3. 플레이 스토어에서 설치</a></p>
+    <p class="small open-only">방금 테스터가 됐다면 등록이 반영되기까지 <b>15분쯤</b> 걸려서 설치가 바로 안 될 수 있어요. <b>「문제가 발생했습니다」</b>가 뜨면 15분쯤 뒤에 다시 눌러 주세요.</p>
+    <div class="ask" data-ask="3" role="group" aria-label="3번 확인"><b>설치됐나요?</b><div class="row"><button type="button" class="y" data-yes="3">설치했어요</button><button type="button" class="n" data-no="3">안 돼요</button></div></div>
+    <div class="tip" data-tip="3"><ul><li><b>「문제가 발생했습니다. 다시 시도해 주세요」</b> — 테스터가 된 직후에는 그럴 수 있어요(등록 반영에 15분쯤 걸려요). 15분쯤 기다렸다가 다시 눌러 주세요.</li><li>그래도 안 되면 플레이 스토어 앱을 완전히 닫았다가 다시 열어 주세요(폰을 껐다 켜도 돼요).</li><li>계속 안 되면 폰 설정 › 애플리케이션 › Google Play 스토어 › 저장공간 › <b>캐시 삭제</b> 뒤 다시 눌러 주세요(폰마다 이름이 조금 달라요).</li><li><b>「항목을 찾을 수 없습니다」</b>가 뜨거나 앱이 안 보이면, 플레이 스토어가 지금 계정을 테스터로 아직 보지 않을 때 주로 떠요. 플레이 스토어 앱 오른쪽 위 프로필을 눌러 <b>1·2번을 한 구글 계정</b>으로 바꿔 주세요. 계정이 같다면 2번 버튼을 다시 눌러 「당신은 테스터입니다」가 보이는지 확인해 주세요. 방금 테스터가 됐다면 등록 반영에 15분쯤 걸리니 15분쯤 뒤에 다시 눌러 주세요.</li><li>그래도 안 되면 폰 기종과 함께 <a href="mailto:gummyduo.help@gmail.com">gummyduo.help@gmail.com</a> 으로 알려 주세요.</li></ul></div>
+  </div>
+</section>
+
+<div class="fin" id="fin"><b>끝났어요. 고맙습니다!</b><span>이제 앱을 열어 첫 판을 즐겨 보세요. 벽으로 길을 길게!</span></div>
+
+<section class="rw" id="iphone"><h2>🍎 아이폰</h2>
+  <p>아이폰은 애플의 테스트 앱 <b>TestFlight</b>로 설치해요. 구글 그룹은 필요 없어요.</p>
+  <ul>
+    <li><b>1. TestFlight 설치</b><span>App Store에서 「TestFlight」를 검색해 설치해요(애플이 만든 파란 프로펠러 아이콘).</span></li>
+    <li><b>2. 초대 링크 열기</b><span>아래 버튼을 눌러 「수락」 → 「설치」를 누르면 끝이에요.</span></li>
+  </ul>
+  <p><a class="btn" href="https://testflight.apple.com/join/TSDG84Qf">TestFlight로 Drakebolt 받기</a></p>
+  <p class="small">「이 베타는 테스터를 받지 않습니다」가 보이면 애플 심사 중이에요(보통 하루 안). 조금 뒤에 다시 눌러 주세요.</p>
+</section>
+
+<div class="keep"><b>설치한 뒤에는 2주 동안 지우지 말아 주세요</b><span>깔아 두고 가끔 열어서 한 판만 해 주시면 돼요. 매일 안 해도 괜찮아요.</span></div>
+<p class="small" style="margin:10px 4px 0">구글은 새 개인 개발자의 앱이 정식 출시되기 전에 <b>12명 이상이 14일 연속</b> 테스트에 참여하도록 정해 두었어요. 그래서 여러분의 도움이 꼭 필요해요.</p>
+<p class="again"><button type="button" id="again">처음부터 다시 보기</button></p>
+
+<details>
+  <summary>잘 안 될 때</summary>
+  <ul>
+    <li><b>2번에서 「앱을 사용할 수 없음」(App not available)</b> — 1번을 한 구글 계정과 같은 계정으로 로그인했는지 확인해 주세요. 1번 직후에는 반영까지 15분쯤 걸릴 수 있어요.</li>
+    <li><b>3번에서 「문제가 발생했습니다. 다시 시도해 주세요」</b> — 테스터가 된 직후에는 그럴 수 있어요(등록 반영에 15분쯤 걸려요). 15분쯤 뒤에 다시 눌러 보고, 안 되면 플레이 스토어 앱을 완전히 닫았다가 다시 열어 주세요. 그래도 안 되면 폰 설정 › 애플리케이션 › Google Play 스토어 › 저장공간 › 캐시 삭제(폰마다 이름이 조금 달라요).</li>
+    <li><b>3번에서 「항목을 찾을 수 없습니다」 · 앱이 안 보임</b> — 플레이 스토어가 지금 계정을 테스터로 아직 보지 않을 때 주로 그래요. ① 플레이 스토어 앱 오른쪽 위 프로필을 눌러 1·2번을 한 구글 계정으로 바꾸기 ② 2번 버튼을 다시 눌러 「당신은 테스터입니다」가 보이는지 확인하기(「테스터 되기」가 보이면 눌러요) ③ 방금 했다면 등록 반영에 15분쯤 걸리니 15분쯤 뒤에 다시.</li>
+    <li><b>실수로 「프로그램을 종료하세요」를 눌렀어요</b> — 테스터에서 빠진 상태예요. 2번 버튼을 다시 눌러 테스터 되기를 한 번 더 누르면 돼요.</li>
+    <li><b>구글 로그인을 하라고 나옴</b> — 폰의 플레이 스토어와 같은 구글 계정으로 로그인해 주세요. 크롬 앱에서 열면 이미 로그인되어 있어 더 쉬워요.</li>
+    <li><b>구글 로그인 화면에서 막힘</b> — 카카오톡 안에서 열면 그럴 수 있어요. 이 주소를 크롬에서 열어 주세요: a01090082687-code.github.io/drakebolt-legal/tester.html</li>
+    <li><b>그 밖에</b> — <a href="mailto:gummyduo.help@gmail.com">gummyduo.help@gmail.com</a> 으로 알려 주세요.</li>
+  </ul>
+</details>
+
+<details>
+  <summary>자주 묻는 것</summary>
+  <ul>
+    <li><b>아이폰도 되나요?</b> 네! 위의 「아이폰」 안내처럼 TestFlight로 설치하면 돼요.</li>
+    <li><b>내 메일 주소는 어떻게 쓰이나요?</b> 그룹에 참여하면 구글 계정 메일 주소가 운영자에게만 보여요(다른 참여자에게는 보이지 않아요). 설치 안내에만 쓰고, 테스트가 끝나면 그룹을 삭제해요. 언제든 그룹에서 나갈 수 있어요.</li>
+    <li><b>이상한 점을 발견하면?</b> <a href="mailto:gummyduo.help@gmail.com">gummyduo.help@gmail.com</a> 으로 알려 주세요. 아이폰은 TestFlight 앱에서 스크린샷을 찍어 바로 보낼 수도 있어요.</li>
+    <li><b>돈이 드나요?</b> 아니요, 무료예요. 광고·결제도 없어요.</li>
+    <li><b>게임 기록은요?</b> 지금은 기록이 폰 안에만 저장돼요. 따로 로그인은 없어요.</li>
+  </ul>
+</details>
+
+<p class="meta">운영: G-Craft · <a href="./">개인정보처리방침</a></p>
+</div>
+<script>
+/* 한 번에 한 단계: 지금 단계만 펼치고, 단계 버튼을 누른 뒤 이 화면으로 돌아오면 "됐나요?"를 묻는다.
+   기억은 이 기기에만(db_t_cur = 지금 단계 1~4 · db_t_pend = "누른 단계|시각"). 서버로 보내는 것은 없다.
+   이 스크립트가 끝까지 돌았을 때만 html 에 guided 를 붙인다 — 못 돌면 전부 펼쳐진 옛 모양 그대로. */
+(function(){
+  var B=document.body, D=document.documentElement;
+  if(!B.classList||!(B.classList.contains('open')||B.classList.contains('wait'))||!document.querySelectorAll||!window.Element||!Element.prototype.closest) return;
+  function q(sel){ return document.querySelector(sel); }
+  var steps=[].slice.call(document.querySelectorAll('.step[data-step]')), fin=document.getElementById('fin'), again=q('.again');
+  if(steps.length!==3) return;
+  var mem={};   /* 저장소가 막힌 곳(일부 인앱·비공개 창)에서도 한 화면 안에서는 이어지게 */
+  function get(k){ var v=null; try{ v=localStorage.getItem(k); }catch(e){} return v==null?(mem[k]||null):v; }
+  function set(k,v){ if(v===null) delete mem[k]; else mem[k]=v; try{ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+  var cur=parseInt(get('db_t_cur'),10); if(!(cur>=1&&cur<=4)) cur=1;
+  var view=cur>3?0:cur;   /* 펼친 단계(0 = 모두 접음) */
+  function paint(){
+    steps.forEach(function(s){ var n=+s.getAttribute('data-step'), on=n===view;
+      s.className='step '+(n<cur?'done':n===cur?'now':'todo')+(on?' on':'');
+      var h=s.querySelector('.shead'); if(h) h.setAttribute('aria-expanded',on?'true':'false'); });
+    if(fin) fin.className='fin'+(cur>3?' on':'');
+    if(again) again.className='again'+(cur>1?' on':'');
+  }
+  function hide(n){ var a=q('[data-ask="'+n+'"]'), t=q('[data-tip="'+n+'"]'); if(a) a.className='ask'; if(t) t.className='tip'; }
+  function show(el,block){ if(!el||!el.scrollIntoView) return; try{ el.scrollIntoView({behavior:'smooth',block:block}); }catch(e){ try{ el.scrollIntoView(block==='start'); }catch(e2){} } }
+  function go(n,scroll){ cur=n; view=n>3?0:n; set('db_t_cur',String(cur)); set('db_t_pend',null); paint(); if(scroll) show(n>3?fin:q('.step[data-step="'+n+'"]'),'start'); }
+  function ask(){ var p=(get('db_t_pend')||'').split('|'), n=+p[0], t=+p[1]; if(!n||n!==cur||cur>3||Date.now()-t<1500) return;
+    var a=q('[data-ask="'+n+'"]'); if(!a||a.className==='ask on') return;
+    view=n; paint(); a.className='ask on'; var yb=a.querySelector('.y'); if(yb&&yb.focus){ try{ yb.focus({preventScroll:true}); }catch(e){} } show(a,'nearest'); }
+  document.addEventListener('click',function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    var g=t.closest('a[data-go]');
+    if(g){ var gn=+g.getAttribute('data-go'); if(cur<=3&&gn>cur){ cur=gn; set('db_t_cur',String(cur)); paint(); } set('db_t_pend',gn+'|'+Date.now()); return; }
+    var y=t.closest('[data-yes]'); if(y){ var yn=+y.getAttribute('data-yes'); hide(yn); go(yn+1,true); return; }
+    var no=t.closest('[data-no]'); if(no){ var nn=no.getAttribute('data-no'), a=q('[data-ask="'+nn+'"]'), tp=q('[data-tip="'+nn+'"]'); if(a) a.className='ask'; if(tp){ tp.className='tip on'; show(tp,'nearest'); } set('db_t_pend',null); return; }
+    var o=t.closest('[data-open]'); if(o){ var k=+o.getAttribute('data-open'); if(view===k){ if(cur>3){ view=0; paint(); } } else { view=k; paint(); } return; }
+    if(t.closest('#again')){ [1,2,3].forEach(hide); go(1,true); }
+  });
+  window.addEventListener('pageshow',ask);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') ask(); });
+  paint(); D.className+=' guided'; ask();
+})();
+</script>
+<script>if(window.__gdTGo){ try{ location.href=window.__gdTGo; }catch(e){} }</script>
+</body></html>
